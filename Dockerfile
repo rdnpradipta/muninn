@@ -4,9 +4,13 @@ FROM python:3.12-slim
 
 WORKDIR /app
 
-RUN pip install --no-cache-dir fastembed qdrant-client "mcp>=1.9" pymupdf
+# Exported from uv.lock; hashes keep the image on the reviewed dependency set.
+COPY requirements.txt /app/requirements.txt
+RUN pip install --no-cache-dir --require-hashes -r /app/requirements.txt
 
-# Pre-download the embedding model into the image so cold starts are fast
+# Pre-download the embedding model into the image so cold starts are fast.
+# An explicit path lets offline acceptance tests reuse the same cached model.
+ENV FASTEMBED_CACHE_PATH=/opt/fastembed_cache
 RUN python -c "from fastembed import TextEmbedding; TextEmbedding('BAAI/bge-small-en-v1.5')"
 
 COPY muninn_mcp.py .

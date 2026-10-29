@@ -31,6 +31,39 @@ page-rendering/highlighting: exact `search_for` → sentence pieces → fuzzy
 word alignment → semantic nearest-chunk fallback); `type=claude_note` —
 interpretation layer. Raw = ground truth, notes = orientation.
 
+## Dependencies and verification
+
+Use Python **3.11–3.13**. Python 3.10 is no longer supported because the fixed
+Pillow 13 and filelock 4 release lines require Python 3.11. MCP stays on its
+maintained 1.x line, and PyMuPDF stays on 1.x to avoid an unrelated 2.x migration.
+The declared security floors cover certifi, filelock, HTTP/2, MCP and Pillow.
+
+```bash
+uv sync --frozen
+uv run --frozen python -m unittest discover -s tests -p test_dependency_updates.py -v
+```
+
+The acceptance checks exercise real embeddings, an isolated Qdrant database,
+retrieval/citations, PDF rendering/highlighting and MCP tool calls using synthetic
+fixtures. They never open the research corpus. The first run downloads the public
+embedding model; subsequent runs can reuse `FASTEMBED_CACHE_PATH`.
+
+After an intentional dependency update, regenerate the Docker dependency export:
+
+```bash
+uv lock --upgrade
+uv export --locked --no-dev --no-emit-project --format requirements-txt --no-header --output-file requirements.txt
+```
+
+Commit `pyproject.toml`, `uv.lock` and `requirements.txt` together. Docker installs
+the exact exported versions with required artifact hashes instead of resolving
+unbounded dependencies during each build. `.dockerignore` excludes everything
+except the build recipe, server, dependency export and explicitly shipped PDFs.
+For a data-free build check, use a controlled context containing those code files
+and an empty `pdfs/` directory. Do not copy private PDFs into a shared image or
+publish a corpus-containing image without reviewing its contents and permissions.
+A build/synthetic test is not a deployment or verification of hosted credentials.
+
 ## Step 1 — Ingest (your machine, ~2-3 min)
 
 ```bash
@@ -61,8 +94,14 @@ copy URL + API key, then:
 QDRANT_URL=https://xxxx.cloud.qdrant.io QDRANT_API_KEY=... uv run push_to_cloud.py
 ```
 
-**3b. HF Space:** create a Space (SDK = **Docker**), push `Dockerfile` +
-`muninn_mcp.py` to it. In Space **Settings → Variables and secrets** set:
+**3b. HF Space:** create a Space (SDK = **Docker**) and push `Dockerfile`,
+`.dockerignore`, `requirements.txt` and `muninn_mcp.py`. The build also expects a
+`pdfs/` directory. Include only PDFs explicitly approved for that destination;
+for a code-only build, retain a non-sensitive `pdfs/.gitkeep` placeholder so Git
+preserves the directory. Provide approved PDFs separately if remote rendering is
+needed. Keep the Space private unless its
+contents and access controls have been reviewed. In Space **Settings → Variables
+and secrets** set:
 
 | name | kind | value |
 |---|---|---|

@@ -1,0 +1,8 @@
+# Only the server, locked dependencies and explicitly shipped PDFs enter builds.
+# Keep the local database, notes, credentials, environments and worktrees out.
+**
+!Dockerfile
+!requirements.txt
+!muninn_mcp.py
+!pdfs/
+!pdfs/*.pdf

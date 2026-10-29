@@ -3,10 +3,16 @@ name = "muninn"
 version = "0.1.0"
 description = "Muninn: page-citable RAG knowledge base + MCP server for Ardian's research PDFs"
 # capped <3.14: onnxruntime (fastembed) wheels not yet reliable on 3.14
-requires-python = ">=3.10,<3.14"
+# Pillow 13 and filelock 4 need Python 3.11 for their security fixes.
+requires-python = ">=3.11,<3.14"
 dependencies = [
-    "pymupdf>=1.24",
-    "fastembed>=0.3",
-    "qdrant-client>=1.9",
-    "mcp>=1.9",
+    "fastembed>=0.9.1,<0.10",
+    "mcp>=1.30.0,<2",
+    "pymupdf>=1.28.2,<2",
+    "qdrant-client>=1.20.0,<2",
+    # Security floors for dependencies also used indirectly by the packages above.
+    "certifi>=2026.10.19",
+    "filelock>=4.2.1,<5",
+    "h2>=4.4.1,<5",
+    "pillow>=13.0.0,<14",
 ]
