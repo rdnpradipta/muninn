@@ -230,7 +230,7 @@ def main() -> None:
         points.append(("meta", f"{did}:meta", meta_payload))
         doc.close()
 
-        if not points:
+        if n_chunks == 0:
             print(f"[warn] no extractable text in {path.name}, skipped")
             continue
         texts = [p[2]["text"] for p in points]
